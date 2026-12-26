@@ -26,15 +26,22 @@ export async function getTimelinePage(
     ...(cursor !== undefined ? { cursor } : {}),
   });
 
-  if (typeof data !== "object" || data === null) {
-    throw new Error("Invalid Bluesky timeline response");
+  if (data === null) {
+    throw new Error("Bluesky timeline response was null");
+  }
+
+  if (typeof data !== "object") {
+    throw new Error("Bluesky timeline response must be an object");
   }
 
   const { feed, cursor: nextCursor } = data as Record<string, unknown>;
 
-  if (!Array.isArray(feed) ||
-      (nextCursor !== undefined && typeof nextCursor !== "string")) {
-    throw new Error("Invalid Bluesky timeline response");
+  if (!Array.isArray(feed)) {
+    throw new Error("Bluesky timeline feed must be an array");
+  }
+
+  if (nextCursor !== undefined && typeof nextCursor !== "string") {
+    throw new Error("Bluesky timeline cursor must be a string");
   }
 
   return {
